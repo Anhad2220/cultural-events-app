@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${isEdit ? 'Edit Event' : 'Create Event'}">Event Form</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        input[type="text"],
+        input[type="number"],
+        input[type="datetime-local"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+            margin-left: 10px;
+        }
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 th:text="${isEdit ? 'Edit Event' : 'Create New Event'}">Event Form</h1>
+        <p class="subtitle">Fill in the details to <span th:text="${isEdit ? 'update' : 'create'}">create</span> your cultural event</p>
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <form th:action="${isEdit ? '/events/' + event.eventId + '/edit' : '/events/create'}"
+              method="post"
+              enctype="multipart/form-data">
+            
+            <div class="form-group">
+                <label for="title">Event Title *</label>
+                <input type="text" id="title" name="title"
+                       th:value="${event.title}"
+                       placeholder="e.g., Contemporary Indian Art Exhibition"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description *</label>
+                <textarea id="description" name="description"
+                          placeholder="Describe your event in detail..."
+                          required th:text="${event.description}"></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" name="category" required>
+                        <option value="">Select Category</option>
+                        <option value="ART_EXHIBITION" th:selected="${event.category == 'ART_EXHIBITION'}">Art Exhibition</option>
+                        <option value="MUSIC_NIGHT" th:selected="${event.category == 'MUSIC_NIGHT'}">Music Night</option>
+                        <option value="FILM_FESTIVAL" th:selected="${event.category == 'FILM_FESTIVAL'}">Film Festival</option>
+                        <option value="THEATRE" th:selected="${event.category == 'THEATRE'}">Theatre</option>
+                        <option value="PHOTOGRAPHY_CONTEST" th:selected="${event.category == 'PHOTOGRAPHY_CONTEST'}">Photography Contest</option>
+                        <option value="CULTURAL_FAIR" th:selected="${event.category == 'CULTURAL_FAIR'}">Cultural Fair</option>
+                        <option value="DANCE_PERFORMANCE" th:selected="${event.category == 'DANCE_PERFORMANCE'}">Dance Performance</option>
+                        <option value="LITERARY_EVENT" th:selected="${event.category == 'LITERARY_EVENT'}">Literary Event</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="capacity">Capacity *</label>
+                    <input type="number" id="capacity" name="capacity"
+                           th:value="${event.capacity}"
+                           min="1"
+                           placeholder="e.g., 200"
+                           required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="venue">Venue Name *</label>
+                <input type="text" id="venue" name="venue"
+                       th:value="${event.venue}"
+                       placeholder="e.g., National Art Gallery"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Full Address *</label>
+                <textarea id="address" name="address"
+                          style="min-height: 80px;"
+                          placeholder="Complete address with city, state, and pincode"
+                          required th:text="${event.address}"></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="startDatetime">Start Date & Time *</label>
+                    <!-- FIX: Changed \'T\' to ''T'' for SpEL compatibility -->
+                    <input type="datetime-local" id="startDatetime" name="startDatetime"
+                           th:value="${event.startDatetime != null ? #temporals.format(event.startDatetime, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="endDatetime">End Date & Time *</label>
+                    <!-- FIX: Changed \'T\' to ''T'' for SpEL compatibility -->
+                    <input type="datetime-local" id="endDatetime" name="endDatetime"
+                           th:value="${event.endDatetime != null ? #temporals.format(event.endDatetime, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                           required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="status">Status *</label>
+                    <select id="status" name="status" required>
+                        <option value="DRAFT" th:selected="${event.status == 'DRAFT' or event.status == null}">Draft</option>
+                        <option value="PUBLISHED" th:selected="${event.status == 'PUBLISHED'}">Published</option>
+                        <!-- FIX: Changed valueM to value -->
+                        <option value="CANCELLED" th:selected="${event.status == 'CANCELLED'}">Cancelled</option>
+                        <option value="COMPLETED" th:selected="${event.status == 'COMPLETED'}">Completed</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="imageFile">Event Image</label>
+                    <input type="file" id="imageFile" name="imageFile"
+                           accept="image/*">
+                    <small th:if="${event.imagePath != null}">Current: <span th:text="${event.imagePath}"></span></small>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 30px;">
+                <button type="submit" class="btn btn-primary">
+                    <span th:text="${isEdit ? 'Update Event' : 'Create Event'}">Submit</span>
+                </button>
+                <a href="/events/my-events" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
+

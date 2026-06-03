@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Cultural Events</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-brand {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        .welcome-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 50px 40px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        .welcome-banner h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .welcome-banner p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .action-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .action-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        .action-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .action-description {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .section-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .registrations-summary {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .stat-box {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .upcoming-events {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .event-item {
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        .event-item:hover {
+            background: #e8f0fe;
+            transform: translateX(5px);
+        }
+        .event-item h3 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .event-item p {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        .event-category {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #667eea;
+            color: white;
+            border-radius: 15px;
+            font-size: 0.8em;
+            margin-top: 8px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        @media (max-width: 768px) {
+            .welcome-banner {
+                padding: 30px 20px;
+            }
+            .welcome-banner h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">🎭 Cultural Events</div>
+            <div class="nav-links">
+                <a href="/events/browse">Browse Events</a>
+                <a href="/registrations/my-registrations">My Registrations</a>
+                <a href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="welcome-banner">
+            <h1>Welcome back, <span th:text="${user.name}">User</span>! 👋</h1>
+            <p>Discover amazing cultural events and create memorable experiences</p>
+        </div>
+
+        <div class="quick-actions">
+            <a href="/events/browse" class="action-card">
+                <div class="action-icon">🎭</div>
+                <div class="action-title">Browse Events</div>
+                <div class="action-description">Explore upcoming cultural events</div>
+            </a>
+            
+            <a href="/registrations/my-registrations" class="action-card">
+                <div class="action-icon">🎫</div>
+                <div class="action-title">My Registrations</div>
+                <div class="action-description">View your booked events</div>
+            </a>
+            
+            <a href="/events/browse?category=ART_EXHIBITION" class="action-card">
+                <div class="action-icon">🎨</div>
+                <div class="action-title">Art Exhibitions</div>
+                <div class="action-description">Discover art galleries</div>
+            </a>
+            
+            <a href="/events/browse?category=MUSIC_NIGHT" class="action-card">
+                <div class="action-icon">🎵</div>
+                <div class="action-title">Music Nights</div>
+                <div class="action-description">Find live music events</div>
+            </a>
+        </div>
+
+        <div class="registrations-summary">
+            <h2 class="section-title">📊 Your Activity</h2>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" th:text="${registrations != null ? #lists.size(registrations) : 0}">0</div>
+                    <div class="stat-label">Total Registrations</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" th:text="${registrations != null ? #lists.size(registrations.?[status == 'CONFIRMED']) : 0}">0</div>
+                    <div class="stat-label">Upcoming Events</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" th:text="${registrations != null ? #lists.size(registrations.?[status == 'CHECKED_IN']) : 0}">0</div>
+                    <div class="stat-label">Events Attended</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="upcoming-events">
+            <h2 class="section-title">🎪 Featured Events</h2>
+            
+            <div th:if="${upcomingEvents != null and !upcomingEvents.isEmpty()}">
+                <div class="event-item" th:each="event : ${upcomingEvents}" th:if="${eventStat.index < 5}">
+                    <h3 th:text="${event.title}">Event Title</h3>
+                    <p>📍 <span th:text="${event.venue}">Venue</span></p>
+                    <p>📅 <span th:text="${#temporals.format(event.startDatetime, 'EEEE, MMM dd, yyyy')}">Date</span></p>
+                    <p>🎫 <span th:text="${event.availableSeats}">0</span> seats available</p>
+                    <span class="event-category" th:text="${event.categoryDisplay}">Category</span>
+                    <a th:href="@{'/events/' + ${event.eventId}}" 
+                       style="display: inline-block; margin-top: 10px; color: #667eea; text-decoration: none; font-weight: 600;">
+                        View Details →
+                    </a>
+                </div>
+            </div>
+
+            <div class="empty-state" th:if="${upcomingEvents == null or upcomingEvents.isEmpty()}">
+                <h3>No upcoming events found</h3>
+                <p>Check back soon for new cultural events!</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
